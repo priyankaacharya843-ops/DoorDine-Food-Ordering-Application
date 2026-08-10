@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Checkout</title>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+</head>
+<body>
+
+<h1>Checkout</h1>
+
+<h2>Welcome {{ username }}</h2>
+
+{% if error %}
+
+<h3 style="color:red">{{ error }}</h3>
+
+{% else %}
+
+<table border="1">
+
+<tr>
+<th>Item</th>
+<th>Price</th>
+</tr>
+
+{% for item in cart_items %}
+
+<tr>
+
+<td>{{ item.name }}</td>
+
+<td>₹{{ item.price }}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+<h3>Total : ₹{{ total_price }}</h3>
+
+<button id="rzp-button">Pay with Razorpay</button>
+
+{% endif %}
+
+<script>
+
+var options = {
+
+    key: "{{ razorpay_key_id }}",
+
+    amount: "{{ amount }}",
+
+    currency: "INR",
+
+    name: "Meal Buddy",
+
+    description: "Food Order",
+
+    order_id: "{{ order_id }}",
+
+    handler: function(response){
+
+        alert("Payment Successful");
+
+        window.location.href="{% url 'orders' username %}";
+
+    },
+
+    prefill:{
+
+        name:"{{ username }}"
+
+    },
+
+    theme:{
+
+        color:"#3399cc"
+
+    }
+
+};
+
+console.log(options);
+
+var rzp = new Razorpay(options);
+console.log(options.key);
+
+rzp.on('payment.failed',function(response){
+
+    console.log(response.error);
+
+    alert(response.error.description);
+
+});
+
+document.getElementById("rzp-button").onclick=function(e){
+
+    rzp.open();
+
+    e.preventDefault();
+
+}
+
+</script>
+
+</body>
+</html>
