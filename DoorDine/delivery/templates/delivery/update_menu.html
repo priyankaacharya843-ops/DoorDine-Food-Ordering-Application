@@ -1,58 +1,96 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Menu · {{ restaurant.name }}</title>
+    <link rel="stylesheet" href="{% static 'delivery/admin-theme.css' %}">
 </head>
 <body>
-    <!-- show current menu -->
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Item name</th>
-                <th>Picture</th>
-                <th>Description</th>
-                <th>Price</th>
-                <th>Is veg/</th>
-            </tr>
-        </thead>
-        <tbody>
-            {%  for item in itemList %}
-                <tr>
-                    <td>{{ item.name }}</td>
-                    <td>
-                        <img src="{{ item.picture }}">
-                    </td>
-                    <td>{{ item.description }}</td>
-                    <td>{{ item.price }}</td>
-                    <td>{{ item.vegeterian }}</td>
-                </tr>
+
+    <header>
+        <a href="{% url 'index' %}" class="brand">
+            <div class="brand-mark">MB</div>
+            <div class="brand-name">Meal Buddy</div>
+        </a>
+        <div class="tag">Admin</div>
+    </header>
+
+    <main class="admin menu-shell">
+        <a href="{% url 'open_show_restaurant' %}" class="back-link">&larr; Back to restaurants</a>
+
+        <div class="menu-header">
+            <h1>{{ restaurant.name }}<span class="accent-bar"></span></h1>
+            <p class="sub">
+                {% if itemList %}
+                    {{ itemList|length }} item{{ itemList|length|pluralize }} on the menu
+                {% else %}
+                    No menu items yet
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="menu-list">
+            {% for item in itemList %}
+                <div class="menu-item">
+                    <img class="menu-item-img" src="{{ item.picture }}" alt="{{ item.name }}">
+                    <div class="menu-item-body">
+                        <div class="menu-item-name">
+                            <span class="veg-dot {% if item.vegeterian %}veg{% else %}nonveg{% endif %}"></span>
+                            {{ item.name }}
+                        </div>
+                        <div class="menu-item-desc">{{ item.description }}</div>
+                    </div>
+                    <div class="menu-item-price">₹{{ item.price }}</div>
+                    <a class="menu-item-delete" href="{% url 'delete_menu_item' item.id %}"
+                       onclick="return confirm('Delete {{ item.name }}? This can\'t be undone.');">Delete</a>
+                </div>
+            {% empty %}
+                <div class="menu-empty">No items added yet — add your first one below.</div>
             {% endfor %}
-        </tbody>
-    </table>
+        </div>
 
+        <div class="menu-divider">Add item</div>
 
-    <!-- add food item (form) -->
-    <h2>Add Menu Item</h2>
-    <form action="{% url 'update_menu' restaurant.id %}" method="post">
-        {% csrf_token %}
-        <label for="name">Item Name:</label>
-        <input type="text" id="name" name="name" required><br><br>
+        <div class="form-card">
+            <div class="form-card-body">
+                <form action="{% url 'update_menu' restaurant.id %}" method="post">
+                    {% csrf_token %}
 
-        <label for="description">Description:</label>
-        <textarea id="description" name="description" required></textarea><br><br>
+                    <div class="form-field">
+                        <label for="name">Item name</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
 
-        <label for="price">Price:</label>
-        <input type="number" id="price" name="price" step="0.01" required><br><br>
+                    <div class="form-field">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" required></textarea>
+                    </div>
 
-        <label for="vegeterian">Vegetarian:</label>
-        <input type="checkbox" id="vegeterian" name="vegeterian"><br><br>
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label for="price">Price</label>
+                            <input type="number" id="price" name="price" step="0.01" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="picture">Image URL</label>
+                            <input type="url" id="picture" name="picture">
+                        </div>
+                    </div>
 
-        <label for="picture">Image URL:</label>
-        <input type="url" id="picture" name="picture"><br><br>
+                    <div class="form-field form-field-checkbox">
+                        <input type="checkbox" id="vegeterian" name="vegeterian">
+                        <label for="vegeterian">Vegetarian</label>
+                    </div>
 
-        <button type="submit">Add Item</button>
-    </form>
+                    <button type="submit" class="btn-primary">Add Item</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer>Meal Buddy Admin</footer>
+
 </body>
 </html>

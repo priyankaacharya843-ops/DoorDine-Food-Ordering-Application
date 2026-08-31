@@ -1,27 +1,69 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Update Restaurant · Admin</title>
+    <link rel="stylesheet" href="{% static 'delivery/admin-theme.css' %}">
 </head>
 <body>
-    <form action="{% url 'update_restaurant' restaurant.id %}" method="post">
-        {% csrf_token %}
-        <label>Restaurant name </label>
-        <input type="text" name="name" value="{{restaurant.name}}">
-        <br><br>
-        <label>Picture url </label>
-        <input type="text" name="picture" value="{{restaurant.picture}}">
-        <br><br>
-        <label>Cuisine </label>
-        <input type="text" name="cuisine" value="{{restaurant.cuisine}}">
-        <br><br>
-        <label>Rating</label>
-        <input type="number" name="rating" min="0" max="5" step="0.5" value="{{restaurant.rating}}">
-        <br><br>
-        <br><br>
-        <button type="submit">Update Restaurant</button>
-    </form>
+
+    <header>
+        <a href="{% url 'index' %}" class="brand">
+            <div class="brand-mark">MB</div>
+            <div class="brand-name">Meal Buddy</div>
+        </a>
+        <div class="tag">Admin</div>
+    </header>
+
+    <main class="admin form-shell">
+        <a href="{% url 'open_show_restaurant' %}" class="back-link">&larr; Back to restaurants</a>
+
+        <div class="form-card">
+            <div class="form-preview">
+                <img id="previewImg" src="{{ restaurant.picture }}" alt="{{ restaurant.name }}"
+                     onerror="this.style.display='none'; document.getElementById('previewFallback').style.display='flex';">
+                <div id="previewFallback" class="preview-fallback" style="display:none;">No image</div>
+            </div>
+
+            <div class="form-card-body">
+                <h1>Update Restaurant<span class="accent-bar"></span></h1>
+                <p class="sub">Editing <strong>{{ restaurant.name }}</strong></p>
+
+                <form action="{% url 'update_restaurant' restaurant.id %}" method="post">
+                    {% csrf_token %}
+
+                    <div class="form-field">
+                        <label for="name">Restaurant name</label>
+                        <input type="text" id="name" name="name" value="{{ restaurant.name }}" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="picture">Picture URL</label>
+                        <input type="text" id="picture" name="picture" value="{{ restaurant.picture }}"
+                               oninput="document.getElementById('previewImg').src = this.value; document.getElementById('previewImg').style.display='block'; document.getElementById('previewFallback').style.display='none';">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label for="cuisine">Cuisine</label>
+                            <input type="text" id="cuisine" name="cuisine" value="{{ restaurant.cuisine }}">
+                        </div>
+
+                        <div class="form-field form-field--rating">
+                            <label for="rating">Rating <span class="hint">out of 5</span></label>
+                            <input type="number" id="rating" name="rating" min="0" max="5" step="0.5" value="{{ restaurant.rating }}">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Update Restaurant</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer>Meal Buddy Admin</footer>
+
 </body>
 </html>

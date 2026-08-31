@@ -1,45 +1,99 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Menu — DoorDine</title>
+    <link rel="stylesheet" href="{% static 'delivery/customer-theme.css' %}">
 </head>
 <body>
-    <h3>Welcome {{username}}!</h3>
 
-    <a href="{% url 'show_cart' username %}" >Go to cart</a>
+    <header>
+        <div class="logo">DoorDine</div>
+    </header>
 
-    <!-- show current menu -->
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Item name</th>
-                <th>Picture</th>
-                <th>Description</th>
-                <th>Price</th>
-                <th>Is veg?</th>
-                <th>Operation</th>
-            </tr>
-        </thead>
-        <tbody>
-            {%  for item in itemList %}
-                <tr>
-                    <td>{{ item.name }}</td>
-                    <td>
-                        <img src="{{ item.picture }}">
-                    </td>
-                    <td>{{ item.description }}</td>
-                    <td>{{ item.price }}</td>
-                    <td>{{ item.vegeterian }}</td>
-                    <td>
-                        <a href="{% url 'add_to_cart' item.id username %}">
-                            Add to cart
-                        </a>
-                    </td>
-                </tr>
+    <main class="menu-shell">
+        <div class="menu-topbar">
+            <div class="menu-welcome">Welcome {{ username }}!</div>
+            <a href="{% url 'show_cart' username %}" class="cart-link">Go to cart</a>
+        </div>
+        <p class="menu-page-sub">
+            {% if itemList %}
+                {{ itemList|length }} item{{ itemList|length|pluralize }} on the menu
+            {% else %}
+                No menu items available
+            {% endif %}
+        </p>
+
+        <div class="c-menu-list">
+            {% for item in itemList %}
+                <div class="c-menu-item">
+                    <img class="c-menu-item-img" src="{{ item.picture }}" alt="{{ item.name }}">
+                    <div class="c-menu-item-body">
+                        <div class="c-menu-item-name">
+                            <span class="c-veg-dot {% if item.vegeterian %}veg{% else %}nonveg{% endif %}"></span>
+                            {{ item.name }}
+                        </div>
+                        <div class="c-menu-item-desc">{{ item.description }}</div>
+                    </div>
+                    <div class="c-menu-item-footer">
+                        <div class="c-menu-item-price">₹{{ item.price }}</div>
+                        <a class="add-cart-btn" href="{% url 'add_to_cart' item.id username %}"
+                           data-item-name="{{ item.name }}">Add to cart</a>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="c-menu-empty">No items on this menu yet.</div>
             {% endfor %}
-        </tbody>
-    </table>
+        </div>
+    </main>
+
+    <div id="cartToast" class="cart-toast"></div>
+
+    <script>
+        document.querySelectorAll('.add-cart-btn').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                addItem(this.getAttribute('href'), this.getAttribute('data-item-name'), false);
+            });
+        });
+
+        function addItem(url, name, replace) {
+            const finalUrl = replace ? url + (url.includes('?') ? '&' : '?') + 'replace=true' : url;
+
+            fetch(finalUrl, { method: 'GET', credentials: 'same-origin' })
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    if (data.status === 'conflict') {
+                        const confirmed = confirm(
+                            'Your cart contains items from another restaurant (' + data.restaurant_name + '). Do you want to replace them?'
+                        );
+                        if (confirmed) {
+                            addItem(url, name, true);
+                        }
+                        // Cancel: do nothing, existing cart stays unchanged.
+                    } else if (data.status === 'ok') {
+                        showToast(name + ' added to cart');
+                    } else {
+                        showToast('Could not add item — try again');
+                    }
+                })
+                .catch(function () {
+                    showToast('Could not add item — try again');
+                });
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('cartToast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(window._cartToastTimer);
+            window._cartToastTimer = setTimeout(function () {
+                toast.classList.remove('show');
+            }, 2200);
+        }
+    </script>
+
 </body>
 </html>

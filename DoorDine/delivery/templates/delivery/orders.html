@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders — DoorDine</title>
+    <link rel="stylesheet" href="{% static 'delivery/orders-theme.css' %}">
+</head>
+<body>
+
+    <header>
+        <div class="logo">DoorDine</div>
+        <div class="header-nav">
+            <span>Welcome, {{ username }}</span>
+        </div>
+    </header>
+
+    <main class="orders-shell">
+        <div class="orders-heading">
+            <h1>My Orders</h1>
+            <p>View your current and previous orders.</p>
+        </div>
+
+        {% if orders %}
+            {% for order in orders %}
+                <div class="c-order-card">
+                    <div class="c-order-top">
+                        <div>
+                            <div class="c-order-id">Order #{{ order.id }}</div>
+                            <div class="c-order-date">{{ order.created_at|date:"d M Y, h:i A" }}</div>
+                        </div>
+                        <div class="c-order-status">Payment Successful</div>
+                    </div>
+
+                    <div class="c-order-items">
+                        {% for order_item in order.items.all %}
+                            <div class="c-order-item">
+                                <div>
+                                    <span class="c-item-name">{{ order_item.item.name }}</span>
+                                    <span class="c-item-qty">× {{ order_item.quantity }}</span>
+                                </div>
+                                <div class="c-item-price">₹{{ order_item.price }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="c-order-bottom">
+                        <div class="c-order-payment">Payment ID: {{ order.razorpay_payment_id }}</div>
+                        <div class="c-order-total">₹{{ order.total_amount }}</div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="orders-empty">
+                <h2>No Orders Yet</h2>
+                <p>You haven't placed an order yet.</p>
+                <a href="/" class="browse-btn">Browse Restaurants</a>
+            </div>
+        {% endif %}
+    </main>
+
+</body>
+</html>

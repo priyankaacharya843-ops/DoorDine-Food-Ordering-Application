@@ -1,39 +1,57 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Your Cart — DoorDine</title>
+    <link rel="stylesheet" href="{% static 'delivery/customer-theme.css' %}">
 </head>
 <body>
-    Hi {{username}} here are you items
-    <!-- show current menu -->
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Item Image</th>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Price</th>
-            </tr>
-        </thead>
-        <tbody>
-            {%  for item in itemList %}
-                <tr>
-                    <td>
-                        <img src="{{ item.picture }}">
-                    </td>
-                    <td>{{ item.name }}</td>
-                    <td>{{ item.description }}</td>
-                    <td>{{ item.price }}</td>
-                </tr>
+
+    <header>
+        <div class="logo">DoorDine</div>
+    </header>
+
+    <main class="cart-shell">
+        <div class="cart-welcome">Hi {{ username }}, here are your items</div>
+        <p class="cart-sub">
+            {% if itemList %}
+                {{ itemList|length }} item{{ itemList|length|pluralize }} in your cart
+            {% else %}
+                Your cart is empty
+            {% endif %}
+        </p>
+
+        <div class="cart-list">
+            {% for item in itemList %}
+                <div class="cart-item">
+                    <img class="cart-item-img" src="{{ item.picture }}" alt="{{ item.name }}">
+                    <div class="cart-item-body">
+                        <div class="cart-item-name">{{ item.name }}</div>
+                        <div class="cart-item-desc">{{ item.description }}</div>
+                    </div>
+                    <div class="cart-item-price">₹{{ item.price }}</div>
+                    <a class="cart-remove-btn" href="{% url 'remove_from_cart' item.id username %}"
+                       onclick="return confirm('Remove {{ item.name }} from your cart?');">Remove</a>
+                </div>
+            {% empty %}
+                <div class="cart-empty">No items in your cart yet — go add something tasty.</div>
             {% endfor %}
-        </tbody>
-        <h2>Total price : {{total_price}}</h2>
-        
-        <form action="{% url 'checkout' username %}">
-            <input type="submit" value="CHECK OUT" />
-        </form>
-    </table>
+        </div>
+
+        {% if itemList %}
+            <div class="cart-summary">
+                <div class="cart-total-row">
+                    <span class="cart-total-label">Total</span>
+                    <span class="cart-total-amount">₹{{ total_price }}</span>
+                </div>
+                <form action="{% url 'checkout' username %}">
+                    <button type="submit" class="checkout-btn">Check Out</button>
+                </form>
+            </div>
+        {% endif %}
+    </main>
+
 </body>
 </html>

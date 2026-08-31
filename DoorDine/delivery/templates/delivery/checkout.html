@@ -1,110 +1,92 @@
+{% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Checkout</title>
-
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout — DoorDine</title>
+    <link rel="stylesheet" href="{% static 'delivery/customer-theme.css' %}">
 </head>
 <body>
 
-<h1>Checkout</h1>
+    <header>
+        <div class="logo">DoorDine</div>
+    </header>
 
-<h2>Welcome {{ username }}</h2>
+    <main class="checkout-shell">
+        <div class="checkout-card">
+            <div class="checkout-kicker"><span class="dot"></span>Order Summary</div>
+            <h1 class="checkout-title">Checkout</h1>
 
-{% if error %}
+            <div class="checkout-row">
+                <span class="checkout-label">Customer</span>
+                <span class="checkout-value">{{ username }}</span>
+            </div>
+            <div class="checkout-row checkout-row--total">
+                <span class="checkout-label">Total Amount</span>
+                <span class="checkout-value">₹{{ total_price }}</span>
+            </div>
 
-<h3 style="color:red">{{ error }}</h3>
+            <button id="pay-btn" class="pay-btn">Pay Now</button>
+            <p class="checkout-note">Secured by Razorpay</p>
+        </div>
+    </main>
 
-{% else %}
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
-<table border="1">
+    <script>
 
-<tr>
-<th>Item</th>
-<th>Price</th>
-</tr>
+        document.getElementById("pay-btn").onclick = function () {
 
-{% for item in cart_items %}
+            var options = {
+                "key": "{{ razorpay_key_id }}",
+                "amount": "{{ amount_paise }}",
+                "currency": "INR",
+                "name": "DoorDine",
+                "description": "Food Order",
+                "order_id": "{{ order_id }}",
 
-<tr>
+                "handler": function (response) {
 
-<td>{{ item.name }}</td>
+                    fetch("{% url 'payment_success' username %}", {
+                        method: "POST",
 
-<td>₹{{ item.price }}</td>
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded",
+                            "X-CSRFToken": "{{ csrf_token }}"
+                        },
 
-</tr>
+                        body: new URLSearchParams({
+                            "razorpay_payment_id": response.razorpay_payment_id,
+                            "razorpay_order_id": response.razorpay_order_id,
+                            "razorpay_signature": response.razorpay_signature
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
 
-{% endfor %}
+                        if (data.success) {
+                            alert("Payment Successful!");
 
-</table>
+                            window.location.href =
+                                "{% url 'orders' username %}";
+                        } else {
+                            alert("Payment verification failed: " + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error(error);
+                        alert("Something went wrong while creating your order.");
+                    });
+                }
+            };
 
-<h3>Total : ₹{{ total_price }}</h3>
+            var rzp = new Razorpay(options);
 
-<button id="rzp-button">Pay with Razorpay</button>
+            rzp.open();
+        };
 
-{% endif %}
-
-<script>
-
-var options = {
-
-    key: "{{ razorpay_key_id }}",
-
-    amount: "{{ amount }}",
-
-    currency: "INR",
-
-    name: "Meal Buddy",
-
-    description: "Food Order",
-
-    order_id: "{{ order_id }}",
-
-    handler: function(response){
-
-        alert("Payment Successful");
-
-        window.location.href="{% url 'orders' username %}";
-
-    },
-
-    prefill:{
-
-        name:"{{ username }}"
-
-    },
-
-    theme:{
-
-        color:"#3399cc"
-
-    }
-
-};
-
-console.log(options);
-
-var rzp = new Razorpay(options);
-console.log(options.key);
-
-rzp.on('payment.failed',function(response){
-
-    console.log(response.error);
-
-    alert(response.error.description);
-
-});
-
-document.getElementById("rzp-button").onclick=function(e){
-
-    rzp.open();
-
-    e.preventDefault();
-
-}
-
-</script>
+    </script>
 
 </body>
 </html>

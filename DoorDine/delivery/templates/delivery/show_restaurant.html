@@ -1,48 +1,72 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Restaurants · Admin</title>
+    <link rel="stylesheet" href="{% static 'delivery/admin-theme.css' %}">
 </head>
 <body>
-    
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Restaurant name</th>
-                <th>Picture</th>
-                <th>Cuisine</th>
-                <th>Rating</th>
-                <th>Operations</th>
-            </tr>
-        </thead>
-        <tbody>
-            {%  for r in restaurantList %}
-                <tr>
-                    <td>{{ r.name }}</td>
-                    <td>
-                        <img src="{{ r.picture }}">
-                    </td>
-                    <td>{{ r.cuisine }}</td>
-                    <td>{{ r.rating }}</td>
-                    <td>
-                        <a href="{% url 'open_update_restaurant' r.id %}">
-                            Update Restaurant Info
+
+    <header>
+        <a href="{% url 'index' %}" class="brand">
+            <div class="brand-mark">MB</div>
+            <div class="brand-name">Meal Buddy</div>
+        </a>
+        <div class="tag">Admin</div>
+    </header>
+
+    <main class="admin wide">
+        <div class="grid-heading">
+            <div>
+                <h1>Restaurants<span class="accent-bar"></span></h1>
+                <p class="sub">
+                    {% if restaurantList %}
+                        {{ restaurantList|length }} restaurant{{ restaurantList|length|pluralize }} currently listed
+                    {% else %}
+                        No restaurants yet
+                    {% endif %}
+                </p>
+            </div>
+            <a href="{% url 'open_add_restaurant' %}" class="add-btn">+ Add restaurant</a>
+        </div>
+
+        <div class="restaurant-grid">
+            {% for r in restaurantList %}
+                <div class="r-card">
+                    <div class="r-card-media">
+                        <img src="{{ r.picture }}" alt="{{ r.name }}">
+                        <span class="r-rating">★ {{ r.rating }}</span>
+                        <span class="r-status {% if r.is_open %}open{% else %}closed{% endif %}">
+                            {% if r.is_open %}Open{% else %}Closed{% endif %}
+                        </span>
+                    </div>
+                    <div class="r-card-body">
+                        <div class="r-card-title">{{ r.name }}</div>
+                        <div class="r-card-cuisine">{{ r.cuisine }}</div>
+                        <div class="r-card-actions">
+                            <a href="{% url 'open_update_restaurant' r.id %}">Edit</a>
+                            <a href="{% url 'open_update_menu' r.id %}">Menu</a>
+                            <a class="r-delete" href="{% url 'delete_restaurant' r.id %}"
+                               onclick="return confirm('Delete {{ r.name }}? This can\'t be undone.');">Delete</a>
+                        </div>
+                        <a class="r-toggle {% if r.is_open %}is-open{% else %}is-closed{% endif %}"
+                           href="#">
+                            {% if r.is_open %}Mark as Closed{% else %}Mark as Open{% endif %}
                         </a>
-                        <br>
-                        <a href="{% url 'delete_restaurant' r.id %}">
-                            Delete Restaurant
-                        </a>
-                        <br>
-                        <a href="{% url 'open_update_menu' r.id %}">
-                            Update Menu
-                        </a>
-                    </td>
-                </tr>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="r-empty">
+                    <div class="r-card-title">No restaurants yet</div>
+                    <p class="sub">Add your first restaurant to get started.</p>
+                </div>
             {% endfor %}
-        </tbody>
-    </table>
-    
+        </div>
+    </main>
+
+    <footer>Meal Buddy Admin</footer>
+
 </body>
 </html>

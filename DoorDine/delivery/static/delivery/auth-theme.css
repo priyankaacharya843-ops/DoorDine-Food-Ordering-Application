@@ -1,0 +1,218 @@
+/* ============================================================
+   Meal Buddy — Auth theme (Sign up / Sign in)
+   Minimal card UI: flat surfaces, hairline borders, one accent.
+   ============================================================ */
+
+:root{
+    --ink:      #131110;
+    --surface:  #1a1815;
+    --field:    #211e1a;
+    --orange:   #ff5e0e;
+    --orange-2: #ff7a34;
+    --cream:    #f6f1ea;
+    --muted:    #948b7d;
+    --border:   #2c2822;
+    --danger:   #ff6b6b;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+html, body{
+    min-height:100vh;
+    background: var(--ink);
+    color: var(--cream);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+body{
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+}
+
+a{ color:inherit; }
+
+/* ---------- header ---------- */
+header{
+    display:flex; align-items:center;
+    padding: 22px clamp(20px, 5vw, 48px);
+}
+header a{
+    display:flex; align-items:center; gap:10px;
+    text-decoration:none;
+}
+.brand-mark{
+    width:28px; height:28px;
+    border-radius: 7px;
+    background: var(--orange);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:13px;
+    color: var(--ink);
+}
+.brand-name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    letter-spacing: -0.01em;
+}
+
+/* ---------- layout: centered card ---------- */
+main.auth{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 24px 20px 60px;
+}
+
+.card{
+    width:100%;
+    max-width: 460px;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 34px 34px;
+}
+
+.kicker{
+    display:flex; align-items:center; gap:6px;
+    font-size:12.5px;
+    font-weight:500;
+    color: var(--orange-2);
+}
+.kicker .dot{
+    width:5px; height:5px;
+    border-radius:50%;
+    background: var(--orange-2);
+}
+
+h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:500;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    margin-top: 8px;
+    margin-bottom: 4px;
+    color: var(--cream);
+}
+
+.sub{
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 22px;
+    line-height:1.5;
+}
+
+/* ---------- form ---------- */
+.field{
+    display:flex; flex-direction:column; gap:6px;
+    margin-bottom: 14px;
+}
+.field label{
+    font-size: 12.5px;
+    font-weight:500;
+    color: var(--muted);
+}
+.field input,
+.field textarea{
+    width:100%;
+    background: var(--field);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--cream);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .15s ease;
+}
+.field textarea{ resize: vertical; min-height: 56px; }
+
+.field input::placeholder,
+.field textarea::placeholder{ color: #5c554b; }
+
+.field input:hover,
+.field textarea:hover{ border-color: #453e34; }
+
+.field input:focus,
+.field textarea:focus{
+    border-color: var(--orange);
+}
+
+.field-row{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.submit-btn{
+    width:100%;
+    margin-top: 6px;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    background: var(--orange);
+    color: var(--ink);
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size: 14px;
+    cursor: pointer;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    transition: background .15s ease;
+}
+.submit-btn:hover, .submit-btn:focus-visible{
+    background: var(--orange-2);
+}
+.submit-btn i{ font-size:16px; }
+
+.divider{
+    height: 0.5px;
+    background: var(--border);
+    margin: 20px 0 16px;
+}
+
+.switch-line{
+    font-size: 13px;
+    color: var(--muted);
+    text-align:center;
+}
+.switch-line a{
+    color: var(--orange-2);
+    font-weight:500;
+    text-decoration: none;
+}
+.switch-line a:hover{ text-decoration: underline; }
+
+.error-note{
+    display:flex; align-items:center; gap:8px;
+    background: rgba(255,107,107,0.08);
+    border: 0.5px solid rgba(255,107,107,0.3);
+    color: var(--danger);
+    font-size: 12.5px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+.error-note i{ font-size:15px; flex-shrink:0; }
+
+footer{
+    text-align:center;
+    padding: 16px 20px;
+    font-size:12px;
+    color: var(--muted);
+}
+
+/* ---------- motion respect ---------- */
+@media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+    }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 420px){
+    .card{ padding: 24px 20px; }
+    .field-row{ grid-template-columns: 1fr; }
+}

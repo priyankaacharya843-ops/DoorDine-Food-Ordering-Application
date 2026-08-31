@@ -1,37 +1,148 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Meal Buddy</title>
+    <link rel="stylesheet" href="{% static 'delivery/styletheme.css' %}">
+    <link rel="stylesheet" href="{% static 'delivery/home-theme.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
 </head>
 <body>
-    <h1>Welcome {{username}}</h1>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Restaurant Name</th>
-                <th>Picture</th>
-                <th>Cuisine</th>
-                <th>Rating</th>
-                <th>Operation</th>
-            </tr>
-        </thead>
-        <tbody>
+
+    <header>
+        <a class="brand" href="{% url 'index' %}">
+            <div class="brand-mark">MB</div>
+            <div class="brand-name">Meal Buddy</div>
+        </a>
+        <nav class="nav-right">
+            <a class="nav-link" href="{% url 'profile' username %}"><i class="ti ti-user" aria-hidden="true"></i><span>Profile</span></a>
+            <a class="nav-link" href="{% url 'show_cart' username %}"><i class="ti ti-shopping-cart" aria-hidden="true"></i><span>Cart</span></a>
+            <a class="logout-btn" href="#"><i class="ti ti-logout" aria-hidden="true"></i>Logout</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="eyebrow">Meal Buddy delivers in minutes</div>
+        <h1>Welcome back, {{ username }}. What are you craving?</h1>
+        <p class="sub">Order from your favourite local kitchens, tracked live.</p>
+
+        <div class="search-wrap">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input type="text" id="search-input" placeholder="Search for restaurants or cuisines...">
+        </div>
+    </section>
+
+    <main class="home">
+
+        <div class="chip-row" id="chip-row">
+            <span class="chip active" data-cuisine="all">
+                <span class="chip-photo"><i class="ti ti-layout-grid" aria-hidden="true"></i></span>
+                <span class="chip-label">All</span>
+            </span>
+        </div>
+
+        <h2 class="section-title">Restaurants near you</h2>
+
+        <div class="grid" id="restaurant-grid">
             {% for r in restaurantList %}
-                <tr>
-                    <td>{{r.name}}</td>
-                    <td>
-                        <img src="{{r.picture}}">
-                    </td>
-                    <td>{{r.cuisine}}</td>
-                    <td>{{r.rating}}</td> 
-                    <td>
-                        <a href="{% url 'view_menu' r.id username %}">View Menu</a>
-                    </td>
-                </tr>
+                <a class="r-card" href="{% url 'view_menu' r.id username %}" data-name="{{ r.name|lower }}" data-cuisine="{{ r.cuisine }}">
+                    <div class="r-thumb">
+                        <img src="{{ r.picture }}" alt="{{ r.name }}">
+                    </div>
+                    <div class="r-body">
+                        <div class="r-top">
+                            <span class="r-name">{{ r.name }}</span>
+                            <span class="r-rating"><i class="ti ti-star-filled" aria-hidden="true"></i>{{ r.rating }}</span>
+                        </div>
+                        <span class="r-cuisine">{{ r.cuisine }}</span>
+                        <span class="r-link">View menu <i class="ti ti-arrow-right" aria-hidden="true"></i></span>
+                    </div>
+                </a>
+            {% empty %}
+                <div class="empty-state">
+                    <i class="ti ti-tools-kitchen-2" aria-hidden="true"></i>
+                    No restaurants available right now.
+                </div>
             {% endfor %}
-        </tbody>
-    </table>
+        </div>
+
+        <div class="empty-state" id="no-results" style="display:none;">
+            <i class="ti ti-search-off" aria-hidden="true"></i>
+            No restaurants match your search.
+        </div>
+
+    </main>
+
+    <footer>
+        &copy; Meal Buddy
+    </footer>
+
+    <script>
+        const cards = Array.from(document.querySelectorAll('.r-card'));
+        const chipRow = document.getElementById('chip-row');
+        const searchInput = document.getElementById('search-input');
+        const noResults = document.getElementById('no-results');
+
+        // Fixed set of main filter categories — edit this list as needed.
+        // Matching against each restaurant's cuisine string is substring-based,
+        // so it works whether r.cuisine is a single value ("South Indian") or
+        // a comma-separated list ("South Indian, Chinese").
+        const MAIN_CATEGORIES = [
+            'Veg', 'Non-veg', 'Biriyani', 'South Indian', 'Chinese', 'Dessert'
+        ];
+
+        // Only add a chip for a category if at least one restaurant matches it
+        MAIN_CATEGORIES.forEach(category => {
+            const catLower = category.toLowerCase();
+            const match = cards.find(c => c.dataset.cuisine.toLowerCase().includes(catLower));
+            if (!match) return; // skip categories with no restaurants
+
+            const photoUrl = match.querySelector('.r-thumb img').src;
+
+            const chip = document.createElement('span');
+            chip.className = 'chip';
+            chip.dataset.cuisine = catLower;
+            chip.innerHTML = `
+                <span class="chip-photo"><img src="${photoUrl}" alt="${category}"></span>
+                <span class="chip-label">${category}</span>
+            `;
+            chipRow.appendChild(chip);
+        });
+
+        let activeCuisine = 'all';
+
+        function applyFilters(){
+            const query = searchInput.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const cardCuisine = card.dataset.cuisine.toLowerCase();
+                const matchesCuisine = activeCuisine === 'all' || cardCuisine.includes(activeCuisine);
+                const matchesQuery = card.dataset.name.includes(query) || cardCuisine.includes(query);
+                const show = matchesCuisine && matchesQuery;
+                card.style.display = show ? '' : 'none';
+                if (show) visibleCount++;
+            });
+
+            noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+
+        chipRow.addEventListener('click', function (e) {
+            const chip = e.target.closest('.chip');
+            if (!chip) return;
+            chipRow.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            activeCuisine = chip.dataset.cuisine;
+            applyFilters();
+        });
+
+        searchInput.addEventListener('input', applyFilters);
+    </script>
+
 </body>
 </html>

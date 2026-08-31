@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile — Meal Buddy</title>
+    <link rel="stylesheet" href="{% static 'delivery/profile-theme.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header>
+        <a class="brand" href="{% url 'index' %}">
+            <div class="brand-mark">MB</div>
+            <div class="brand-name">Meal Buddy</div>
+        </a>
+        <a class="back-link" href="{% url 'index' %}">&larr; Back to home</a>
+    </header>
+
+    <main class="profile">
+        <div class="card">
+            <div class="profile-avatar">{{ customer.username|slice:":1"|upper }}</div>
+            <h2>{{ customer.username }}</h2>
+            <p class="sub">Your account details</p>
+
+            <div class="info-row">
+                <span class="info-label">Email</span>
+                <span class="info-value">{{ customer.email }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Mobile</span>
+                <span class="info-value">{{ customer.mobile }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Address</span>
+                <span class="info-value">{{ customer.address }}</span>
+            </div>
+
+            <div class="action-row">
+                <a class="btn-primary" href="{% url 'edit_profile' customer.username %}">Edit Profile</a>
+                <a class="btn-secondary" href="{% url 'orders' customer.username %}">My Orders</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>&copy; Meal Buddy</footer>
+
+</body>
+</html>

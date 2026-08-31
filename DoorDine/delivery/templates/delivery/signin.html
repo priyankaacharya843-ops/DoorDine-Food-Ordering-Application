@@ -1,23 +1,69 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    
-    <title>Sign IN</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in — Meal Buddy</title>
+    <link rel="stylesheet" href="{% static 'delivery/styletheme.css' %}">
+    <link rel="stylesheet" href="{% static 'delivery/auth-theme.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
 </head>
 <body>
-    <h3>SIGN IN below:</h3>
 
-    <form action="{% url 'signin' %}" method="post">
-        {% csrf_token %}
-        <label>Username </label>
-        <input type="text" name="username">
-        <br><br>
-        <label>Password </label>
-        <input type="password" name="password">
-        <br><br>
-        
-        <br><br>
-        <button type="submit">SIGN IN</button>
-    </form>
+    <header>
+        <a href="{% url 'index' %}">
+            <div class="brand-mark">MB</div>
+            <div class="brand-name">Meal Buddy</div>
+        </a>
+    </header>
+
+    <main class="auth">
+        <section class="card">
+
+            <span class="kicker"><span class="dot"></span>Welcome back</span>
+            <h2>Sign in</h2>
+            <p class="sub">Your saved addresses and order history are right here.</p>
+
+            {% if form.errors %}
+            <div class="error-note">
+                <i class="ti ti-alert-circle" aria-hidden="true"></i>
+                Username or password didn't match. Try again.
+            </div>
+            {% endif %}
+
+            <form action="{% url 'signin' %}" method="post">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="id_username">Username</label>
+                    <input type="text" id="id_username" name="username" placeholder="e.g. jsmith" required>
+                </div>
+
+                <div class="field">
+                    <label for="id_password">Password</label>
+                    <input type="password" id="id_password" name="password" placeholder="Your password" required>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Sign in
+                    <i class="ti ti-arrow-right" aria-hidden="true"></i>
+                </button>
+            </form>
+
+            <div class="divider"></div>
+
+            <p class="switch-line">New here? <a href="{% url 'open_signup' %}">Create an account</a></p>
+
+        </section>
+    </main>
+
+    <footer>
+        &copy; Meal Buddy
+    </footer>
+
 </body>
 </html>

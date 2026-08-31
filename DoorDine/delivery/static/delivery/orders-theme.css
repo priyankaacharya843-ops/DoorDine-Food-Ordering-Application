@@ -1,0 +1,192 @@
+/* ============================================================
+   DoorDine — My Orders page (standalone, self-contained)
+   ============================================================ */
+
+:root{
+    --ink:      #131110;
+    --surface:  #1a1815;
+    --cream:    #f6f1ea;
+    --muted:    #948b7d;
+    --border:   #2c2822;
+    --orange:   #ff5e0e;
+    --orange-2: #ff7a34;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+html, body{
+    min-height:100vh;
+    background: var(--ink);
+    color: var(--cream);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+a{ color:inherit; text-decoration:none; }
+
+/* ---------- header ---------- */
+header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 20px clamp(20px, 5vw, 64px);
+    border-bottom: 0.5px solid var(--border);
+}
+.logo{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size: 24px;
+    color: var(--orange);
+}
+.header-nav{
+    font-weight:600;
+    font-size: 15px;
+    color: var(--cream);
+}
+
+/* ---------- orders page ---------- */
+.orders-shell{
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 44px clamp(20px, 5vw, 40px) 90px;
+}
+
+.orders-heading{
+    margin-bottom: 34px;
+}
+.orders-heading h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size: clamp(26px, 3.5vw, 34px);
+    color: var(--cream);
+    margin-bottom: 6px;
+}
+.orders-heading p{
+    color: var(--muted);
+    font-size: 14.5px;
+}
+
+.c-order-card{
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-left: 4px solid var(--orange);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 22px;
+}
+
+.c-order-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap:wrap;
+    gap: 10px;
+}
+
+.c-order-id{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size: 18px;
+    color: var(--cream);
+}
+.c-order-date{
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.c-order-status{
+    background: rgba(63,185,80,0.12);
+    border: 1px solid #3fb950;
+    color: #3fb950;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight:700;
+    white-space: nowrap;
+}
+
+.c-order-items{
+    padding: 16px 0;
+}
+.c-order-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+}
+.c-order-item:last-child{ border-bottom:none; }
+
+.c-item-name{
+    font-weight:600;
+    color: var(--cream);
+    font-size: 14.5px;
+}
+.c-item-qty{
+    color: var(--muted);
+    margin-left: 8px;
+    font-size: 13.5px;
+}
+.c-item-price{
+    font-weight:600;
+    color: var(--cream);
+    font-size: 14.5px;
+}
+
+.c-order-bottom{
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap: 14px;
+}
+.c-order-payment{
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 60%;
+    word-break: break-all;
+}
+.c-order-total{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight:700;
+    color: var(--orange-2);
+}
+
+.orders-empty{
+    background: var(--surface);
+    border: 2px dashed var(--border);
+    padding: 70px 30px;
+    text-align:center;
+    border-radius: 18px;
+}
+.orders-empty h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 22px;
+    color: var(--cream);
+    margin-bottom: 10px;
+}
+.orders-empty p{
+    color: var(--muted);
+    margin-bottom: 26px;
+}
+.browse-btn{
+    display:inline-block;
+    background: var(--orange);
+    color: var(--ink);
+    padding: 13px 26px;
+    border-radius: 10px;
+    font-weight:700;
+    font-family:'Space Grotesk', sans-serif;
+    transition: background .2s ease;
+}
+.browse-btn:hover{ background: var(--orange-2); }
+
+@media (max-width: 650px){
+    .c-order-top{ flex-direction:column; gap:12px; }
+    .c-order-bottom{ flex-direction:column; align-items:flex-start; gap:12px; }
+    .c-order-payment{ max-width:100%; }
+}
