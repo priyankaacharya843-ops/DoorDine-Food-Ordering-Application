@@ -25,7 +25,9 @@ SECRET_KEY = 'django-insecure-(j$hn*f$14x+-x_&&48xrj*^$6fveppn1c7!^_px1yzcl@a01#
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [ "doordine-food-ordering-application-1.onrender.com",
+    "localhost",
+    "127.0.0.1",]
 
 
 # Application definition
