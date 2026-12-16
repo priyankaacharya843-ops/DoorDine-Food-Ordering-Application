@@ -1,4 +1,4 @@
-from tkinter import Menu
+
 
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
