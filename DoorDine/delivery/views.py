@@ -162,7 +162,7 @@ def update_order_status(request, order_id):
 
 def profile(request, username):
     customer = get_object_or_404(Customer, username=username)
-    return render(request, 'profile.html', {'customer': customer})
+    return render(request, 'delivery/profile.html', {'customer': customer})
 
 def edit_profile(request, username):
     customer = get_object_or_404(Customer, username=username)
@@ -175,7 +175,7 @@ def edit_profile(request, username):
         customer.save()
         context['success'] = True
 
-    return render(request, 'edit_profile.html', context)
+    return render(request, 'delivery/edit-profile.html', context)
 
 
 def search(request, username):
