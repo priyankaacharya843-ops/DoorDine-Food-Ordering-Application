@@ -1,5 +1,4 @@
 # DoorDine-Food-Ordering-Application
-# 🍜 DoorDine — Restaurant Management & Food Ordering System
 
 > Delivering hot & fresh, daily.
 
@@ -42,14 +41,7 @@ DoorDine is a full-stack food ordering web application where customers can sign 
 - MySQL Server
 - Git
 
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/<your-username>/<your-repo-name>.git
-cd <your-repo-name>
-```
-
-### 2. Create and activate a virtual environment
+### 1. Create and activate a virtual environment
 
 ```bash
 python -m venv venv
@@ -61,13 +53,13 @@ source venv/bin/activate
 venv\Scripts\activate
 ```
 
-### 3. Install dependencies
+### 2. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure the database
+### 3. Configure the database
 
 Create a MySQL database for the project:
 
@@ -77,19 +69,19 @@ CREATE DATABASE doordine;
 
 Then update the `DATABASES` settings in your Django settings file (or your environment variables) with your MySQL username, password, host, and database name.
 
-### 5. Apply migrations
+### 4. Apply migrations
 
 ```bash
 python manage.py migrate
 ```
 
-### 6. (Optional) Create an admin user
+### 5. (Optional) Create an admin user
 
 ```bash
 python manage.py createsuperuser
 ```
 
-### 7. Run the development server
+### 6. Run the development server
 
 ```bash
 python manage.py runserver
@@ -116,13 +108,6 @@ pytest
 - Implementing authentication, authorization, and role-based access control
 - Debugging and troubleshooting issues across development and deployment
 - Writing unit tests with PyTest and using Git/GitHub for version control and code review
-
-## 👩‍💻 Author
-
-**Priyanka**
-
-- LinkedIn: [priyanka-acharya](https://www.linkedin.com/in/priyanka-acharya-7600302b8)
-- Email: priyankaacharya843@gmail.com
 
 ---
 
